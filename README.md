@@ -1,6 +1,6 @@
 # enough-research
 
-**Helps Claude stop researching once it has enough.** Every 2 web lookups, Claude is asked: is that enough to answer? If yes, it answers. If not, it looks up only what is still missing.
+**Nudges Claude to stop researching once it has enough.** Every 2 web lookups, Claude is asked: is that enough to answer? If yes, it answers. If not, it looks up only what is still missing.
 
 It never blocks a lookup, so Claude can keep going when it really needs more.
 
@@ -25,6 +25,8 @@ You need [Node.js](https://nodejs.org) 18 or newer.
 
 Change the usual level with `/enough-research:level quick` (or `normal`, `deep`, `off`).
 
+**It is a nudge, not a guarantee.** In a small test Claude did the same number of lookups with and without it, so your results may vary.
+
 Less research can mean a missed detail. Claude is told to say what it did not check, and to still look up things that change, such as prices and news. Lookups done through terminal commands are not counted.
 
-Everything runs on your computer. Test it with `npm test`. MIT license.
+Tested on Windows only so far. Everything runs on your computer. Test it with `npm test`. MIT license.
