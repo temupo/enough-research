@@ -1,0 +1,10 @@
+{
+  "name": "enough-research",
+  "version": "1.0.0",
+  "description": "Stops Claude from over-researching. Counts its lookups for each request and tells it when it has enough to answer.",
+  "author": { "name": "temupo" },
+  "homepage": "https://github.com/temupo/enough-research",
+  "repository": "https://github.com/temupo/enough-research",
+  "license": "MIT",
+  "keywords": ["research", "tokens", "speed", "hooks"]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "enough-research",
+  "owner": {
+    "name": "temupo"
+  },
+  "description": "Stops Claude from over-researching. Counts its lookups for each request and tells it when it has enough to answer.",
+  "plugins": [
+    {
+      "name": "enough-research",
+      "source": "./",
+      "description": "Stops Claude from over-researching. Counts its lookups for each request and tells it when it has enough to answer."
+    }
+  ]
+}
