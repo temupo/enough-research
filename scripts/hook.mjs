@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// enough-research: counts how much Claude looks things up for one request, and speaks up when it is plenty.
+// enough-research: counts how much Claude looks things up for one request, and keeps asking "is that enough?". It never blocks a lookup.
 // Usage by hand: hook.mjs set quick|normal|deep|off     hook.mjs show
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 
 const file = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'enough-research.json');
-// web: searches and pages. read: files opened or searched since Claude last did something. helpers: research agents.
-const LEVELS = { quick: { web: 3, read: 8, helpers: 1 }, normal: { web: 6, read: 20, helpers: 2 }, deep: { web: 30, read: 80, helpers: 10 }, off: null };
+// How often it asks. web: searches and pages. read: files opened or searched since Claude last changed something. helpers: research agents.
+const LEVELS = { quick: { web: 1, read: 5, helpers: 1 }, normal: { web: 2, read: 10, helpers: 1 }, deep: { web: 6, read: 40, helpers: 5 }, off: null };
 const level = () => { try { const l = JSON.parse(fs.readFileSync(file, 'utf8')).level; return Object.hasOwn(LEVELS, l) ? l : 'normal'; } catch { return 'normal'; } };
 const DEEP = /\b(deep(ly)?[- ]?(dive|research)?|thorough(ly)?|exhaustive(ly)?|comprehensive(ly)?|in[- ]depth|literature review|keep (looking|searching|digging)|look (everywhere|harder)|every (file|source|page)|all (the )?(files|sources)|as much as you can|swarm|full audit|research (report|paper))\b/i;
 const QUICK = /\b(quick(ly)?|briefly|short answer|just tell me|don['’]?t (over)?(research|think))\b/i;
@@ -16,7 +16,7 @@ const NAME = { web: ['web lookup', 'web lookups'], read: ['file lookup', 'file l
 
 const [cmd, value] = process.argv.slice(2);
 if (cmd === 'set') { if (!Object.hasOwn(LEVELS, value ?? '')) { console.log('Use: quick, normal, deep or off'); process.exit(1); } fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ level: value }) + '\n'); }
-if (cmd === 'set' || cmd === 'show') { const l = LEVELS[level()]; console.log(`enough-research is set to "${level()}"${l ? `: Claude is told to wrap up after ${l.web} web lookups or ${l.read} file lookups for one request` : ''}.`); process.exit(0); }
+if (cmd === 'set' || cmd === 'show') { const l = LEVELS[level()]; console.log(`enough-research is set to "${level()}"${l ? `: Claude is asked "is that enough?" every ${l.web === 1 ? 'web lookup' : l.web + ' web lookups'} and every ${l.read} file lookups` : ''}.`); process.exit(0); }
 
 let i = {}; try { i = JSON.parse(fs.readFileSync(0, 'utf8')); } catch { process.exit(0); }
 const say = (o) => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: i.hook_event_name, ...o } })), clean = (s) => String(s ?? '').replace(/[^\w-]/g, '');
@@ -32,11 +32,7 @@ else if (i.hook_event_name === 'UserPromptSubmit') {
   // One letter a lookup, added to the end, so lookups running side by side all count.
   const seen = () => { try { return fs.readFileSync(log, 'utf8'); } catch { return ''; } }, count = (s) => (k === 'read' ? s.slice(s.lastIndexOf('k') + 1) : s).split(k[0]).length - 1, add = (c) => { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(log, c); };
   if (i.hook_event_name === 'PostToolUse') {
-    if (k === 'work') { add('k'); process.exit(0); } add(k[0]); const n = count(seen()), max = L[k];
-    if (n === max) say({ additionalContext: `enough-research: that was ${n} ${NAME[k][n === 1 ? 0 : 1]} for this request. Can you answer now? If yes, stop looking and do it. If something important is still missing, look up only that.` });
-  } else if (i.hook_event_name === 'PreToolUse' && k !== 'work') {
-    // Far past the limit: hold one lookup so Claude has to stop and think, then let it carry on.
-    const s = seen(), n = count(s), max = L[k], holds = s.split(k[0].toUpperCase()).length - 1;
-    if (n >= max * 2 * (holds + 1)) { add(k[0].toUpperCase()); say({ permissionDecision: 'deny', permissionDecisionReason: `enough-research held this one: ${n} ${NAME[k][1]} already for one request. Answer with what you have, and say in one line what you did not check. If you really cannot answer without it, tell the person in one sentence what is missing, then try again and it will go through.` }); }
+    if (k === 'work') { add('k'); process.exit(0); } add(k[0]); const n = count(seen()), every = L[k];
+    if (n % every === 0) say({ additionalContext: `enough-research: ${n} ${NAME[k][n === 1 ? 0 : 1]} so far for this request. Is that enough to answer? If yes, stop looking and answer now. If not, that is fine: know the one thing still missing and look up only that.` });
   }
 }

@@ -3,12 +3,12 @@
   "owner": {
     "name": "temupo"
   },
-  "description": "Stops Claude from over-researching. Counts its lookups for each request and tells it when it has enough to answer.",
+  "description": "Helps Claude stop over-researching. Every 2 web lookups it asks Claude if it has enough to answer. It never blocks a lookup.",
   "plugins": [
     {
       "name": "enough-research",
       "source": "./",
-      "description": "Stops Claude from over-researching. Counts its lookups for each request and tells it when it has enough to answer."
+      "description": "Helps Claude stop over-researching. Every 2 web lookups it asks Claude if it has enough to answer. It never blocks a lookup."
     }
   ]
 }

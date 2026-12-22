@@ -1,5 +1,5 @@
 ---
-name: enough-research
+name: level
 description: Changes how much Claude looks things up before answering - quick, normal, deep or off. Use when the user says "you're researching too much", "stop over-researching", "do less searching", "you can research more", or asks to turn enough-research on or off.
 argument-hint: "[quick | normal | deep | off]"
 ---

@@ -1,7 +1,7 @@
 {
   "name": "enough-research",
   "version": "1.0.0",
-  "description": "Stops Claude from over-researching. Counts its lookups for each request and tells it when it has enough to answer.",
+  "description": "Helps Claude stop over-researching. Every 2 web lookups it asks Claude if it has enough to answer. It never blocks a lookup.",
   "author": { "name": "temupo" },
   "homepage": "https://github.com/temupo/enough-research",
   "repository": "https://github.com/temupo/enough-research",
